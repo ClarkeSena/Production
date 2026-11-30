@@ -1,0 +1,46 @@
+#
+# Copy a resampled cosmic dts with its stage-2 CosmicLivetime multiplied by a
+# fixed factor (Offline CosmicLivetimeRescaler). Events are copied unchanged.
+#
+# For samples made before Mu2e/Offline#1940 (Offline v13_36_00), whose resampler
+# stored floor(N/G) instead of N/G times the stage-1 livetime. The job
+# definition sets the factor and the output name, e.g. for
+# dts.mu2e.CosmicSignal.MDC2025ap (and CosmicCRYAll.MDC2025ap):
+#
+#   physics.producers.CosmicResampler.scale : 1.2891   # 500,000 / 129,291 / 3
+#   outputs.Output.fileName : "dts.owner.CosmicSignal.version.sequencer.art"
+#
+# The rescaled product keeps the label and instance CosmicResampler:mixed and
+# the original is dropped, so each SubRun keeps exactly one CosmicLivetime.
+# The job cannot run twice on its own output: the input names process CosmicS2.
+#
+#include "Offline/fcl/minimalMessageService.fcl"
+
+process_name: CosmicLivetimeFix
+
+source: { module_type: RootInput }
+
+services: { message: @local::default_message }
+
+physics: {
+  producers: {
+    CosmicResampler: {
+      module_type: CosmicLivetimeRescaler
+      input: "CosmicResampler:mixed:CosmicS2"
+      scale: @nil
+    }
+  }
+  RescalePath: [ CosmicResampler ]
+  trigger_paths: [ RescalePath ]
+  OutputPath: [ Output ]
+  end_paths: [ OutputPath ]
+}
+
+outputs: {
+  Output: {
+    module_type: RootOutput
+    fileName: @nil
+    outputCommands: [ "keep *_*_*_*",
+                      "drop mu2e::CosmicLivetime_CosmicResampler_mixed_CosmicS2" ]
+  }
+}
