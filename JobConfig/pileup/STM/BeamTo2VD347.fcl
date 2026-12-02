@@ -17,6 +17,7 @@ physics.producers.generate.captureProducts : []
 physics.producers.generate.decayProducts : []
 physics.producers.generate.stopProducts : [{
   tool_type : MuStopGammaLineGenerator
+  material  : "Al"
   energy    : 0.346828 # MeV
   intensity : 0.798  # per stop
 }]

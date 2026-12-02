@@ -41,6 +41,7 @@ process_name: BeamTo2VD844
 
 physics.producers.generate.captureProducts : [{
   tool_type  : MuStopGammaLineGenerator
+  material   : "Al"
   energy     : 0.84376 # MeV
   intensity  : 0.0711  # per capture
   lifetime   : 8.187e11 # ns, 27Mg mean life (t1/2 / ln2)
@@ -55,6 +56,7 @@ physics.producers.generate.captureProducts : [{
 # other. Not included: the 170.82 keV 1014->844 cascade gamma (0.86% per decay, ~0.00085 per capture).
 {
   tool_type  : MuStopGammaLineGenerator
+  material   : "Al"
   energy     : 1.01452 # MeV
   intensity  : 0.0279  # per capture
   lifetime   : 8.187e11 # ns, 27Mg mean life (t1/2 / ln2)

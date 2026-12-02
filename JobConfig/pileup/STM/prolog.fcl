@@ -187,8 +187,7 @@ STMG4Cuts: {
     pdgIds    : [ 1000120270, 1000120279 ]
     process   : "muMinusCaptureAtRest"
     model     : ""
-    energies  : [ 1000.0 ] # MeV: with the tolerance, any kinetic energy 0 - 2 GeV (selection is by process only)
-    tolerance : 1000.0
+    # no energies/tolerance: any kinetic energy (selection is by particle type and process only)
   }
 }
 
