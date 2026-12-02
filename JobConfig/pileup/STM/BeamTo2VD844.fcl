@@ -5,17 +5,27 @@
 #
 # Follows capture, so it stays in captureProducts and the intensity is per CAPTURE. The photon is
 # emitted after the 27Mg lifetime (t1/2 = 9.458 min, tau = 818.7 s), i.e. at t ~ 1e12 ns, far
-# outside the 1695 ns micropulse. The emission time is not folded into the micropulse here, so
-# any study that needs the line in time with the beam must fold it downstream.
+# outside the 1695 ns micropulse. The emission time is NOT folded here: this file writes the
+# photons at their true time, ~818 s after the capture. The fold into the event window is left to
+# the downstream STM treatment, which folds the tails and uses the total rate; it does not exist
+# yet. Until it does, these photons fall outside every event window and the lines do not appear in
+# the digitized spectra (the HPGe digitizer drops steps after 1000 x 1695 ns; the VD resampler
+# trains on log(t / 1700 ns)). Energies and intensities are unaffected.
 #
 # Intensity per capture = P(27Mg | capture) x I_gamma(843.76 keV) = 0.0990(33) x 0.718(3) = 0.0711(24)
 #   P(27Mg | capture) = 9.90(33)%: in-beam activation (beta-delayed gammas, Ge) at the RIKEN-RAL
 #     beamline (ISIS), Mizuno et al., arXiv:2507.19753. (arXiv:2506.08301, Yamaguchi et al.,
 #     NIM B 567 (2025) 165801, J-PARC MLF, uses 9.9% as its muon-count reference, so it is not
 #     an independent measurement.)
-#   Alternatives, not used: Measday et al., PRC 76 035504 (2007): 27Mg observed 10(1)%, "total"
+#   Alternatives, not used: Heisinger et al., EPSL 200 (2002) 357 (activation at PSI, Al2O3 target):
+#     12.0(7)% per capture, 2.7 sigma above; Mizuno et al. (Table VII) note its stopped-muon count
+#     may be underestimated, which would bias it high.
+#     Measday et al., PRC 76 035504 (2007): 27Mg observed 10(1)%, "total"
 #     13(1)% per capture. A Mu2e thesis value of 9.2% 844 keV photons per capture is 13% x 0.718,
-#     ~30% above the activation result. Geant4 Bertini gives ~0.33 27Mg per capture (~3.4x high).
+#     ~30% above the activation result.
+#   Geant4 (not used): 0.333(5) 27Mg per capture, ~3.4x high, from a direct per-capture count of
+#     mu- stopped in Al with Geant4 11.3.p02, ShieldingM, default Bertini capture model; the same
+#     in a Mu2e Offline job and in a bare Geant4 job.
 #   I_gamma, t1/2 = 9.458(12) min: NNDC/ENSDF 27Mg decay (cf. Shibata et al., ARI 49 (1998) 985)
 # Per stop this is 0.043, vs 0.040 (unsourced) in Offline StoppedMuonXRayGammaRayGun.
 #
@@ -26,10 +36,13 @@
 # 63 min, and decays with the same tau after beam-off. Consequences:
 #   - Any study of the first ~hour after beam-on OVERESTIMATES the 844 keV rate (by ~1000x in the
 #     first spills). Only steady running (>~1 h of beam) is represented correctly.
-#   - Per-POT normalisation places all the 844 keV photons in beam windows. The real line is
-#     constant across the spill cycle (ripple ~ cycle/tau ~ 0.2%) and the STM records off-spill
-#     too, so the in-spill rate here is too high by 1/(in-spill duty factor) and the off-spill
-#     844 keV counts are missing. Integrated counts over a full cycle are correct.
+#   - This point applies only AFTER the downstream fold (see above; not done yet). This file
+#     itself puts every photon ~818 s after its capture, so its in-window rate is zero. Once the
+#     downstream treatment folds them, per-POT normalisation will place all the 844 keV photons in
+#     beam windows. The real line is constant across the spill cycle (ripple ~ cycle/tau ~ 0.2%)
+#     and the STM records off-spill too, so the in-spill rate will then be too high by
+#     1/(in-spill duty factor) and the off-spill 844 keV counts missing. Integrated counts over a
+#     full cycle will be correct.
 # Accepted for now: no simulation from beam start is planned, and tracking the 27Mg population
 # window by window (or explicitly) is too expensive. Fix when needed: an activation source with a
 # per-window state N <- N exp(-dt/tau) + production, plus an analytic "time since beam-on" start
